@@ -56,4 +56,13 @@ impl Init2 {
             pad2: Default::default(),
         }
     }
+
+    /// INIT2 values for SEV-SNP with the given VMSA SEV_FEATURES bits
+    #[cfg(feature = "snp")]
+    pub fn init_snp_with_vmsa_features(vmsa_features: u64) -> Self {
+        Self {
+            vmsa_features,
+            ..Self::init_default_snp()
+        }
+    }
 }

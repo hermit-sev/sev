@@ -51,13 +51,23 @@ impl<U: AsRawFd, V: AsRawFd> Launcher<New, U, V> {
     /// Begin the SEV-SNP launch process by creating a Launcher and issuing the
     /// KVM_SNP_INIT ioctl.
     pub fn new(vm_fd: U, sev: V) -> Result<Self, FirmwareError> {
+        Self::new_with_vmsa_features(vm_fd, sev, 0)
+    }
+
+    /// Like [`Launcher::new`], but requests the given VMSA SEV_FEATURES bits
+    /// (e.g. SecureTSC = bit 9) in KVM_SEV_INIT2.
+    pub fn new_with_vmsa_features(
+        vm_fd: U,
+        sev: V,
+        vmsa_features: u64,
+    ) -> Result<Self, FirmwareError> {
         let mut launcher = Launcher {
             vm_fd,
             sev,
             state: PhantomData,
         };
 
-        let init = Init2::init_default_snp();
+        let init = Init2::init_snp_with_vmsa_features(vmsa_features);
 
         let mut cmd = Command::from(&launcher.sev, &init);
 
